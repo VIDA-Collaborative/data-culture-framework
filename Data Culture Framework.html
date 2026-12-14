@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Data Culture Framework</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
+<style>
+/* Layout: one narrow reading column under a quiet header; purple and coral from VIDA's palette, a pillar color for each of the three pillars. */
+:root{
+  --bg:#FBF8FD; --surface:#FFFFFF; --tint:#F4ECF9; --fg:#241833; --muted:#5F5473; --line:#E2D6EE;
+  --brand:#603C96; --brand-deep:#311052; --on-brand:#FFFFFF; --accent:#F15D5E; --accent-ink:#B22C57;
+  --gold:#FBB042; --gold-ink:#7A4B00; --plum:#9F447C; --focus:#603C96;
+  --p1:#F15D5E; --p2:#F15D5E; --p3:#F15D5E;
+  --logo-bg:transparent; --head:'Poppins',Arial,sans-serif; --body:'Lora',Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#150C22; --surface:#1F1330; --tint:#2A1A42; --fg:#F1EAF8; --muted:#BDAED3; --line:#3D2A5A;
+  --brand:#B79BE3; --brand-deep:#F1EAF8; --on-brand:#1A0D2B; --accent:#F9788A; --accent-ink:#F9B3A8;
+  --gold:#FBB042; --gold-ink:#FFDFB4; --plum:#E58FC0; --focus:#F9B3A8;
+  --p1:#F15D5E; --p2:#F15D5E; --p3:#F15D5E; --logo-bg:#fff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#150C22; --surface:#1F1330; --tint:#2A1A42; --fg:#F1EAF8; --muted:#BDAED3; --line:#3D2A5A;
+  --brand:#B79BE3; --brand-deep:#F1EAF8; --on-brand:#1A0D2B; --accent:#F9788A; --accent-ink:#F9B3A8;
+  --gold:#FBB042; --gold-ink:#FFDFB4; --plum:#E58FC0; --focus:#F9B3A8;
+  --p1:#F15D5E; --p2:#F15D5E; --p3:#F15D5E; --logo-bg:#fff; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4,h5,.head{font-family:var(--head);color:var(--brand-deep);text-wrap:balance;line-height:1.2;margin:0}
+a{color:var(--brand)} a:hover{color:var(--accent-ink)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.wrap{max-width:860px;margin:0 auto}
+header.top{padding-block:18px;border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
+.brand{display:inline-block;text-decoration:none;line-height:0;background:var(--logo-bg);border-radius:10px;padding:6px 10px}
+.brand img{height:44px;width:auto;display:block}
+.wordmark{font-family:var(--head);font-weight:700;font-size:30px;color:var(--brand);letter-spacing:-.02em;position:relative}
+.wordmark i{font-style:normal;position:relative}
+.wordmark i::after{content:"";position:absolute;width:.2em;height:.2em;border-radius:50%;background:var(--accent);left:50%;top:.13em;transform:translateX(-50%)}
+.brand small{font-family:var(--head);font-weight:600;font-size:9.5px;letter-spacing:.24em;color:var(--accent-ink);margin-top:3px}
+nav.main{display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{font-family:var(--head);font-weight:500;font-size:14px;text-decoration:none;color:var(--fg);padding:8px 12px;border-radius:999px}
+nav.main a:hover{background:var(--tint)}
+nav.main a[aria-current="page"]{background:var(--brand);color:var(--on-brand)}
+main{padding-block:36px 64px}
+.view[hidden]{display:none}
+.eyebrow{font-family:var(--head);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 10px}
+h1{font-size:clamp(30px,5.5vw,44px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(23px,3.6vw,29px);font-weight:600;margin-bottom:12px}
+h3{font-size:19px;font-weight:600}
+.lede{font-size:clamp(18px,2.4vw,21px);margin:18px 0 0;max-width:62ch}
+.fn{font-size:14px;color:var(--muted);margin:10px 0 0;max-width:62ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{font-family:var(--head);font-weight:600;font-size:15px;border-radius:999px;padding:12px 22px;border:2px solid var(--brand);background:var(--brand);color:var(--on-brand);text-decoration:none;cursor:pointer;display:inline-block;line-height:1.3}
+.btn:hover{background:var(--brand-deep);border-color:var(--brand-deep);color:var(--on-brand)}
+.btn.ghost{background:transparent;color:var(--brand)}
+.btn.ghost:hover{background:var(--tint);color:var(--brand);border-color:var(--brand)}
+.btn.coral{background:var(--accent);border-color:var(--accent);color:#2B0A12}
+.btn.coral:hover{background:var(--accent-ink);border-color:var(--accent-ink);color:#fff}
+.btn.small{padding:8px 16px;font-size:13px}
+section.blk{margin-top:52px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel{background:var(--tint);border-radius:14px;padding:20px 22px}
+.pillar{margin-top:30px}
+.pillar>h3{display:flex;gap:10px;align-items:baseline;padding-bottom:8px;border-bottom:3px solid var(--pc)}
+.pillar .pname{color:var(--pc)}
+.pillar .pdesc{font-family:var(--body);font-weight:400;font-size:16px;color:var(--muted)}
+.pillar>h3{flex-wrap:wrap}
+.comps{list-style:none;margin:0;padding:0}
+.comps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.comps .n{font-family:var(--head);font-weight:600;color:var(--pc);font-variant-numeric:tabular-nums}
+.comps .t{font-family:var(--head);font-weight:600;font-size:16px;color:var(--brand-deep)}
+.comps .d{grid-column:2;margin:0;font-size:16px}
+.pill{display:inline-block;font-family:var(--head);font-weight:500;font-size:12px;padding:2px 10px;border-radius:999px;white-space:nowrap;border:1.5px solid}
+.p-strong{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.p-midstrong{background:var(--tint);color:var(--brand);border-color:var(--brand)}
+.p-mid{background:transparent;color:var(--gold-ink);border-color:var(--gold)}
+.p-practice{background:transparent;color:var(--accent-ink);border-color:var(--accent);border-style:dashed}
+.flag{font-family:var(--head);font-size:10.5px;font-weight:600;letter-spacing:.06em;background:var(--tint);color:var(--muted);padding:1px 6px;border-radius:4px;margin-inline:2px}
+.def-box{margin-top:14px;border-left:4px solid var(--accent);padding:2px 0 2px 16px;max-width:64ch}
+.legend{display:grid;gap:10px;margin:18px 0}
+.legend div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start}
+/* evidence */
+.ev-h{margin-top:46px}
+h3.pillar-h{margin-top:34px;font-size:20px;color:var(--brand)}
+article.comp{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:14px}
+article.comp h4{font-size:18px;display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+article.comp h4 .num{color:var(--accent-ink);font-variant-numeric:tabular-nums}
+article h5{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.wording{margin:0 0 8px}.wording b,.strength b,.note b{font-family:var(--head);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.strength{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.strength .pill{white-space:normal}
+.strength-note{font-size:15px;color:var(--muted)}
+.src{margin:10px 0 0;font-size:15.5px;overflow-wrap:anywhere}
+.note{margin:12px 0 0;font-size:15.5px;background:var(--tint);padding:10px 14px;border-radius:10px}
+.srcs{margin:0;padding-left:22px;display:grid;gap:10px;font-size:15.5px;overflow-wrap:anywhere}
+.refs{padding-left:22px;font-size:15px;display:grid;gap:8px;overflow-wrap:anywhere}
+/* assessment */
+.scale{display:grid;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.scale li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.scale b{font-family:var(--head);font-weight:600;color:var(--brand-deep)}
+.field{display:grid;gap:6px;margin-top:14px}
+label,.lbl{font-family:var(--head);font-weight:500;font-size:14px;color:var(--fg)}
+input[type=text],input[type=email],textarea{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+textarea{min-height:76px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line);margin-top:22px;flex-wrap:wrap}
+.bar{flex:1;min-width:120px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.cnt{font-family:var(--head);font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+.q{margin-top:16px;border-top:4px solid var(--pc)}
+.q h4{font-size:17px;display:flex;gap:10px;align-items:baseline}
+.q h4 .n{color:var(--pc);font-variant-numeric:tabular-nums}
+.q p.d{margin:6px 0 12px;font-size:16px}
+.rates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;border:0;padding:0;margin:0}
+.rates legend{position:absolute;left:-9999px}
+.rates input{position:absolute;opacity:0;pointer-events:none}
+.rates label{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;cursor:pointer;font-size:12px;line-height:1.25;background:var(--surface);min-height:58px}
+.rates label b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--brand-deep)}
+.rates label:hover{border-color:var(--brand)}
+.rates input:checked+label{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.rates input:checked+label b{color:var(--on-brand)}
+.rates input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
+.note-lbl{margin-top:12px}
+.row-end{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+.confirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* results */
+.res-meta{color:var(--muted);font-size:15px;margin:6px 0 0}
+.res-pillar{margin-top:26px}
+.res-pillar h3{color:var(--pc);border-bottom:3px solid var(--pc);padding-bottom:6px;margin-bottom:4px}
+.res-row{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 12px}
+.res-row .n{font-family:var(--head);font-weight:600;color:var(--pc)}
+.res-row .t{font-family:var(--head);font-weight:600;font-size:15.5px;color:var(--brand-deep)}
+.res-row .ev{grid-column:2/4;margin:2px 0 0;font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.res-row .ev.none{color:var(--muted);font-style:italic}
+.dots{display:inline-flex;gap:4px;align-items:center;vertical-align:middle}
+.dots s{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--brand);background:transparent;display:inline-block}
+.dots s.on{background:var(--brand)}
+.rv{font-family:var(--head);font-weight:600;font-size:14px;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.avg{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.avg div{background:var(--tint);border-radius:12px;padding:10px 16px;min-width:150px}
+.avg b{display:block;font-family:var(--head);font-size:26px;color:var(--brand-deep);font-variant-numeric:tabular-nums}
+.avg span{font-size:13.5px;color:var(--muted)}
+.save{margin-top:34px;display:grid;gap:18px}
+.save h3{margin-bottom:6px}
+pre.draft{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:14px;max-height:340px;overflow:auto;margin:0;user-select:all}
+.status{font-family:var(--head);font-size:14px;color:var(--brand);min-height:1.4em}
+.print-only{display:none}
+footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:14px;color:var(--muted)}
+@media (max-width:560px){
+ .rates{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.rates label{font-size:10.5px;padding:6px 2px}
+ .scale li,.legend div{grid-template-columns:1fr;gap:2px}
+ .res-row{grid-template-columns:26px minmax(0,1fr)}.res-row .rv{grid-column:2}.res-row .ev{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){.bar span{transition:none}}
+@media print{
+ :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#fff;--surface:#fff;--tint:#F4ECF9;--fg:#111;--muted:#444;--line:#ccc;--brand:#603C96;--brand-deep:#311052;--on-brand:#fff;--accent:#F15D5E;--accent-ink:#B22C57;--p1:#F15D5E; --p2:#F15D5E; --p3:#F15D5E;color-scheme:light}
+ body{font-size:12pt}
+ header.top nav,.noprint,footer,.progress{display:none!important}
+ .print-only{display:block}
+ main{padding-block:10px}
+ .res-row,.res-pillar h3{break-inside:avoid}
+ a{color:inherit;text-decoration:none}
+}
+</style>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home" aria-label="VIDA Collaborative, home"><img src="data:image/png;base64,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" alt="VIDA Collaborative" width="74" height="44"></a>
+  <nav class="main" aria-label="Sections">
+    <a href="#home" data-nav="home">Framework</a>
+    <a href="#evidence" data-nav="evidence">Evidence base</a>
+    <a href="#assessment" data-nav="assessment">Assessment</a>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+
+<!-- HOME -->
+<div class="view" id="view-home" data-view="home">
+  <p class="eyebrow">VIDA Collaborative</p>
+  <h1>A framework for building a data culture</h1>
+  <p class="lede">Data culture is the shared beliefs, routines, and supports that help people at every level of an organization use data to learn, decide, and serve their community better. It isn't owned by the people with data, evaluation, or learning in their job titles.<sup>1</sup></p>
+  <p class="fn"><sup>1</sup> This definition draws on research in evaluation capacity building and organizational learning. See the <a href="#evidence">evidence base</a>.</p>
+  <div class="cta">
+    <a class="btn ghost" href="#evidence">See the evidence base</a>
+    <a class="btn coral" href="#assessment">Take the assessment</a>
+  </div>
+
+  <section class="blk">
+    <h2>Three pillars, seventeen components</h2>
+    <div id="pillars"></div>
+  </section>
+
+  <section class="blk">
+    <h2>The equity lens</h2>
+    <div class="panel"><p style="margin:0">Apply two questions to every component.</p>
+    <ul style="margin:10px 0 0;padding-left:20px"><li>Whose questions shape what we measure, and who helps interpret what we find?</li><li>Who gets to see the results, and who benefits from them?</li></ul></div>
+  </section>
+
+  <section class="blk">
+    <div class="card" style="display:grid;gap:10px">
+      <h2 style="margin:0">Where is your organization today?</h2>
+      <p style="margin:0">The assessment asks you to rate all 17 components and note what you can point to as evidence. Use it to pick your next steps. You can save your results by email or by printing them.</p>
+      <div><a class="btn" href="#assessment">Start the assessment</a></div>
+    </div>
+  </section>
+</div>
+
+<!-- EVIDENCE -->
+<div class="view" id="view-evidence" data-view="evidence" hidden>
+  <p class="eyebrow"><a href="#home" style="text-decoration:none">Framework</a> / Evidence base</p>
+  <h1>Building a data culture: evidence base for the framework</h1>
+  <h2 style="margin-top:34px">How to read this report</h2>
+  <p style="margin:0">Each component gets its wording, an evidence rating, one to three sources, and a flag where the evidence is thin. Sources are paraphrased, and full citations are in the reference list.</p>
+  <div class="legend">
+    <div><span class="pill p-strong">Strong</span><span>Peer-reviewed research, ideally syntheses or empirical studies, backed by field frameworks.</span></div>
+    <div><span class="pill p-mid">Moderate</span><span>Widely used field frameworks, funder-commissioned research, or sector surveys, with some peer-reviewed support for the mechanism.</span></div>
+    <div><span class="pill p-practice">Practice-based</span><span>Field experience and sector guidance, not tested research.</span></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted);margin:0"><b>Sector flags:</b> <span class="flag">EDU</span> education sector; <span class="flag">HEALTH/HHS</span> health and human services; <span class="flag">FOR-PROFIT</span> for-profit sector; <span class="flag">VENDOR</span> produced by a firm that sells related services; <span class="flag">UK</span> United Kingdom sector.</p>
+  <div id="evidence-body"><h2 class="ev-h">Part A: Definition of Data Culture</h2><article class="comp">
+<p class="wording"><b>Wording</b> Data culture is the shared beliefs, routines, and supports that help people at every level of an organization use data to learn, decide, and serve their community better. It isn't owned by the people with data, evaluation, or learning in their job titles.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-strong">Strong for the multi-level structure of beliefs, routines, and supports</span> <span class="strength-note">Moderate for the term "data culture" itself in nonprofits.</span></p>
+<h5>Sources</h5>
+<ol class="srcs">
+<li>Preskill, H., &amp; Boyle, S. (2008). <a href="https://eric.ed.gov/?id=EJ817590" target="_blank" rel="noopener">A multidisciplinary model of evaluation capacity building.</a> American Journal of Evaluation, 29(4), 443-459. Frames evaluation capacity building as developing knowledge, skills, and attitudes among organization members, then sustaining practice, with leadership, culture, systems, and communication as conditions. That maps onto your beliefs, routines, and supports.</li>
+<li>Labin, S. N., Duffy, J. L., Meyers, D. C., Wandersman, A., &amp; Lesesne, C. A. (2012). <a href="https://eric.ed.gov/?id=EJ973989" target="_blank" rel="noopener">A research synthesis of the evaluation capacity building literature.</a> American Journal of Evaluation, 33(3), 307-338. Defines capacity building at the individual and organizational levels, which is the best peer-reviewed support for "people at every level."</li>
+<li>Education Elements (c. 2020). <a href="https://www.edelements.com/data-culture-guide" target="_blank" rel="noopener">For Good Measure: A guide for building strong data culture in schools.</a> <span class="flag">EDU</span> <span class="flag">VENDOR</span> Defines data culture through beliefs, values, norms, resources, and spaces, and argues it includes everyone, not only specialists. Useful for language, but it is a consultant guide for school districts.</li>
+</ol>
+<p class="note"><b>Note on wording</b> The evaluation capacity literature says "evaluation culture" more often than "data culture." The definition here is broader because it includes operational and performance data, so the tool carries a footnote saying it draws on evaluation capacity building and organizational learning research. MacLaughlin's Data Driven Nonprofits (2016) also concludes that culture is the common thread in data-driven nonprofits. Cite it as MacLaughlin alone <span class="flag">VENDOR</span>: he is a Blackbaud executive, and Beth Kanter was interviewed for the book.</p>
+</article>
+<h2 class="ev-h">Part B: The 17 Components</h2><article class="comp">
+<p class="src">Components are numbered to match the framework. Three are practice-based: 7, 10, and 16.</p>
+</article>
+<h3 class="pillar-h">Mindsets: what people believe and expect</h3>
+<article class="comp" id="ev-1"><h4><span class="num">1</span>Leaders Model It</h4>
+<p class="wording"><b>Wording</b> Leaders and board members ask for data, use it in front of staff, and treat it as part of running the organization.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-strong">Strong</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Forti, M., &amp; Yazbak, K. (2012). <a href="https://www.bridgespan.org/insights/nonprofit-organizational-effectiveness/building-capacity-to-measure-and-manage-performanc" target="_blank" rel="noopener">Building capacity to measure and manage performance.</a> The Bridgespan Group. Based on interviews with nonprofit leaders, it finds that leadership commitment, more than money, gets measurement started.</li>
+<li>Eckhart-Queenan, J., &amp; Forti, M. (2011). <a href="https://www.bridgespan.org/getmedia/353b406c-3d46-4977-8fd5-1f2bca8d8dca/MeasurementAsLearning_1.pdf" target="_blank" rel="noopener">Measurement as learning.</a> The Bridgespan Group. Says leaders must embrace measurement through their own actions and give staff the time, resources, incentives, and learning forums to do the same.</li>
+<li>Leap Ambassadors Community. <a href="https://www.leapambassadors.org/continuous-improvement/performance-imperative-2/" target="_blank" rel="noopener">The Performance Imperative, Pillar 1.</a> Describes high-performing boards and executives as asking probing questions about whether the organization is keeping its promises.</li>
+</ul>
+<p class="note"><b>Peer-reviewed support</b> Preskill &amp; Boyle (2008) and Labin et al. (2012) both name leadership as an organizational condition for capacity building. The board is included because the Performance Imperative treats board inquiry as part of leadership.</p>
+</article>
+<article class="comp" id="ev-2"><h4><span class="num">2</span>Everyone is a Data User</h4>
+<p class="wording"><b>Wording</b> Staff in every role see data as part of their work, whatever their title.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-strong">Strong</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Labin et al. (2012). The capacity building definition spans individual and organizational levels, and the synthesis found collaborative processes to be important.</li>
+<li>Forti &amp; Yazbak (2012). Asks how to get staff at all levels using data, and recommends a hybrid structure where a central function sets standards while program staff use data instead of only entering it.</li>
+<li>Morariu, J., Athanasiades, K., Pankaj, V., &amp; Grodzicki, D. (2016). <a href="https://www.innonet.org/media/2016-State_of_Evaluation.pdf" target="_blank" rel="noopener">State of evaluation 2016.</a> Innovation Network. A survey of 1,125 U.S. nonprofits found only 8% had evaluation staff, and executives and program staff led evaluation in 63%. Evaluation staff were present in 20% of large organizations, 8% of medium ones, and 2% of small ones.</li>
+</ul>
+</article>
+<article class="comp" id="ev-3"><h4><span class="num">3</span>Learning Comes First; Reporting is Built In</h4>
+<p class="wording"><b>Wording</b> Data starts with your own questions, and funder reporting draws on the same information instead of competing with it.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-mid">Moderate</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Forti &amp; Yazbak (2012). Reports that twice as many nonprofits named funders and boards as the main audience for measurement as named their own leaders and staff, and argues for a shift toward measurement as a way to improve performance.</li>
+<li>Carman, J. G. (2010). <a href="https://journals.sagepub.com/doi/10.1177/0899764008330622" target="_blank" rel="noopener">The accountability movement: What's wrong with this theory of change?</a> Nonprofit and Voluntary Sector Quarterly, 39(2), 256-274. With Carman (2007) in the American Journal of Evaluation, it shows funder-driven accountability has not reliably produced useful evaluation in nonprofits.</li>
+<li>Data Quality Campaign (2016). <a href="https://files.eric.ed.gov/fulltext/ED568716.pdf" target="_blank" rel="noopener">Time to act: Making data work for students.</a> <span class="flag">EDU</span> Calls for moving from a culture of compliance to using data as a flashlight for improvement instead of a hammer.</li>
+</ul>
+<p class="note"><b>Note</b> The research supports leading with internal learning. Carman's work and Pew's Evaluation Capacity Building Initiative, whose curriculum includes aligning funder requirements, show the best practice is to integrate funder reporting, not rank it second.</p>
+</article>
+<article class="comp" id="ev-4"><h4><span class="num">4</span>It's Safe to Name Problems</h4>
+<p class="wording"><b>Wording</b> People can say what isn't working and bring unwelcome results to the table without blame.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-strong">Strong for the mechanism</span> <span class="strength-note">Moderate for its application in nonprofits.</span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Edmondson, A. (1999). <a href="https://doi.org/10.2307/2666999" target="_blank" rel="noopener">Psychological safety and learning behavior in work teams.</a> Administrative Science Quarterly, 44(2), 350-383. <span class="flag">FOR-PROFIT</span> In 51 teams at a manufacturing company, psychological safety was associated with learning behavior, and learning behavior linked safety to performance.</li>
+<li>Edmondson, A. C., &amp; Bransby, D. P. (2023). Psychological safety comes of age. Annual Review of Organizational Psychology and Organizational Behavior, 10, 55-78. A review confirming the construct across sectors, including health care.</li>
+<li>Leap Ambassadors Community. <a href="https://www.leapambassadors.org/pillars/a-culture-that-values-learning/" target="_blank" rel="noopener">The Performance Imperative, Pillar 5: A culture that values learning.</a> Nonprofit-specific: in high-performing organizations, people are open about results, positive or negative, to fuel learning.</li>
+</ul>
+</article>
+<h3 class="pillar-h">Systems: the routines and agreements that make it repeatable</h3>
+<article class="comp" id="ev-5"><h4><span class="num">5</span>Shared Purpose</h4>
+<p class="wording"><b>Wording</b> What you collect traces back to a question or decision someone needs to make.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-mid">Moderate</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Friedman, M. (2015). <a href="http://resultsaccountability.com/publications/" target="_blank" rel="noopener">Trying hard is not good enough.</a> 10th anniversary ed. Results-Based Accountability starts with the desired end and works backward, and organizes measures around three questions: how much did we do, how well did we do it, and is anyone better off.</li>
+<li>Gummer, E. S., &amp; Mandinach, E. B. (2015). <a href="https://journals.sagepub.com/doi/10.1177/016146811511700401" target="_blank" rel="noopener">Building a conceptual framework for data literacy.</a> Teachers College Record, 117(4). <span class="flag">EDU</span> The data inquiry cycle begins with framing a question and ends with a decision and an evaluation of outcomes.</li>
+<li>Annie E. Casey Foundation. <a href="https://www.aecf.org/blog/the-5-2-2-of-results-count" target="_blank" rel="noopener">The 5-2-2 of Results Count.</a> Its results-based leadership competencies include setting clear targets and using data to assess progress and change course.</li>
+</ul>
+</article>
+<article class="comp" id="ev-6"><h4><span class="num">6</span>Regular Rhythms</h4>
+<p class="wording"><b>Wording</b> Data shows up in daily work, and reflection time is on the calendar.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-midstrong">Moderate to strong</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Leap Ambassadors Community. <a href="https://www.leapambassadors.org/pillars/internal-monitoring-for-continuous-improvement/" target="_blank" rel="noopener">The Performance Imperative, Pillar 6.</a> Says management and staff make collecting, analyzing, and using data part of the culture and daily operations.</li>
+<li>Eckhart-Queenan &amp; Forti (2011). Recommends giving staff time and learning forums to use data, which is the scheduled reflection this component describes.</li>
+<li>Data Quality Campaign (2017). <a href="https://dataqualitycampaign.org/wp-content/uploads/2017/12/DQC-EducationData101.pdf" target="_blank" rel="noopener">Education data 101.</a> <span class="flag">EDU</span> Recommends protected time for educators to look at data together.</li>
+</ul>
+<p class="note"><b>Peer-reviewed support</b> Labin et al. (2012) and Preskill &amp; Boyle (2008) treat making evaluation routine as a core outcome of capacity building.</p>
+</article>
+<article class="comp" id="ev-7"><h4><span class="num">7</span>Shared Language</h4>
+<p class="wording"><b>Wording</b> Teams use the same terms for the same things, so a number means the same thing in every department.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-practice">Practice-based</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Friedman (2015). Names the "language trap" (too many terms, too few definitions, too little discipline) and argues a common plain-language vocabulary is a precondition for results work.</li>
+</ul>
+<p class="note"><b>Flag</b> This rests on Results-Based Accountability practice and data governance guidance, not nonprofit research. </p>
+</article>
+<article class="comp" id="ev-8"><h4><span class="num">8</span>Sharing Routines</h4>
+<p class="wording"><b>Wording</b> Teams have clear, regular ways to pass data to one another, including back to the staff who collect it.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-mid">Moderate</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Forti &amp; Yazbak (2012). The hybrid structure it recommends puts data in the hands of program staff, not only the central team.</li>
+<li>Kanter, B. <a href="https://bethkanter.org/data-for-lunch/" target="_blank" rel="noopener">Nonprofit organizational culture eats big data for lunch.</a> Describes a "culture of sharing" with a willingness to share data and collaborate and a disdain for silos. Practice-based.</li>
+<li>Data Quality Campaign (2016). <span class="flag">EDU</span> Treats getting information to those closest to the work, in the right format at the right time, as a core priority.</li>
+</ul>
+</article>
+<article class="comp" id="ev-9"><h4><span class="num">9</span>Clear Roles</h4>
+<p class="wording"><b>Wording</b> Someone owns each data task, and data use is part of job expectations.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-mid">Moderate</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Forti &amp; Yazbak (2012). Reports that some organizations revise job descriptions and performance review criteria to make staff accountable for measurement, and cautions that the best incentives build comfort, confidence, and capability instead of punishing.</li>
+<li>Preskill &amp; Boyle (2008). Identifies organizational structures and systems as conditions for sustaining evaluation practice.</li>
+<li>Leap Ambassadors. <a href="https://www.leapambassadors.org/ambassador-insights/structuring-a-director-of-outcomes-evaluation-position/" target="_blank" rel="noopener">Structuring a director of outcomes and evaluation position.</a> Practice-based.</li>
+</ul>
+</article>
+<article class="comp" id="ev-10"><h4><span class="num">10</span>Compliance and Learning each have a Home</h4>
+<p class="wording"><b>Wording</b> Required reporting runs on its own efficient process and, where possible, feeds the organization's own learning questions.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-practice">Practice-based</span> <span class="strength-note">The problem is well documented, but no source tests this specific solution.</span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Carman (2007; 2010). Documents the problem: funder-driven requirements dominate nonprofit evaluation and often do not produce useful learning.</li>
+<li>The Pew Charitable Trusts. <a href="https://www1.pewtrusts.org/en/projects/supporting-the-greater-philadelphia-area/health-and-human-services/evaluation-capacity-building-initiative" target="_blank" rel="noopener">Evaluation Capacity Building Initiative.</a> <span class="flag">HEALTH/HHS</span> The curriculum covers aligning funder requirements, which treats reporting as something to manage deliberately.</li>
+<li>Forti &amp; Yazbak (2012). The imbalance between funder and staff audiences shows why internal learning needs its own attention.</li>
+</ul>
+<p class="note"><b>Flag</b> No source tests separate processes for compliance and learning. The wording follows Pew's alignment framing, not strict separation.</p>
+</article>
+<article class="comp" id="ev-11"><h4><span class="num">11</span>People we Serve Shape and See the Data</h4>
+<p class="wording"><b>Wording</b> Participants and community members help decide what gets measured, help interpret what you find, and hear what happened with it.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-midstrong">Moderate to strong</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Leap Ambassadors Community. <a href="https://www.leapambassadors.org/continuous-improvement/performance-imperative-2/" target="_blank" rel="noopener">The Performance Imperative.</a> Describes high-performing nonprofits as listening to and learning from the people they serve, formally and informally.</li>
+<li>Chicago Beyond (2018). <a href="https://chicagobeyond.org/researchequity/" target="_blank" rel="noopener">Why am I always being researched?</a> Names seven areas where power in research is unequal, including community ownership of the process, analysis of who benefits, and community authorship of findings.</li>
+<li>Murray, B., Falkenburger, E., &amp; Saxena, P. (2015). <a href="https://www.urban.org/research/publication/data-walks-innovative-way-share-data-communities" target="_blank" rel="noopener">Data walks: An innovative way to share data with communities.</a> Urban Institute. A tested method for returning findings to residents and participants so they can interpret data and inform programming.</li>
+</ul>
+<p class="src">The Equitable Evaluation Framework and Urban Institute's Principles for advancing equitable data practice add support for involving communities in deciding what to measure and returning results in usable forms.</p>
+</article>
+<h3 class="pillar-h">Infrastructure: what makes it possible</h3>
+<article class="comp" id="ev-12"><h4><span class="num">12</span>Access Beyond the Data Team</h4>
+<p class="wording"><b>Wording</b> Staff can reach the data they need, with appropriate privacy protections, without waiting on a gatekeeper.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-mid">Moderate</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Forti &amp; Yazbak (2012). The hybrid structure and the warning against staff "merely entering data" support wider access.</li>
+<li>Data Quality Campaign (2016). <span class="flag">EDU</span> One of its four priorities is guaranteeing access while protecting privacy, which pairs timely access for people close to the work with safeguards.</li>
+<li>Kanter, B., &amp; Delahaye Paine, K. (2012). Higher maturity stages feature shared dashboards with different views for different users. Practice-based.</li>
+</ul>
+</article>
+<article class="comp" id="ev-13"><h4><span class="num">13</span>Skills at Every Level</h4>
+<p class="wording"><b>Wording</b> People have training and practice for the data tasks in their own roles.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-strong">Strong</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Labin et al. (2012) and Preskill &amp; Boyle (2008). Both models center on building knowledge, skills, and attitudes through training, coaching, technical assistance, and involvement in evaluation. Preskill &amp; Boyle stress transferring learning into the work, which supports practice and not only training.</li>
+<li>Mandinach, E. B., &amp; Gummer, E. S. (2016). Data literacy for educators: Making it count in teacher preparation and practice. Teachers College Press. <span class="flag">EDU</span> The main peer-reviewed body of work on role-specific data skills.</li>
+<li>The Pew Charitable Trusts (2018). <a href="https://www.pew.org/en/research-and-analysis/articles/2018/10/24/nonprofits-benefit-from-building-the-capacity-to-monitor-and-evaluate-their-programs" target="_blank" rel="noopener">Nonprofits benefit from building the capacity to monitor and evaluate their programs.</a> <span class="flag">HEALTH/HHS</span> Describes a model that combines group learning sessions with individual coaching.</li>
+</ul>
+</article>
+<article class="comp" id="ev-14"><h4><span class="num">14</span>Time and Capacity</h4>
+<p class="wording"><b>Wording</b> Data work has real hours and owners, so it doesn't fall to one person.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-mid">Moderate</span> <span class="strength-note">The problem is well documented. The solution is practice-based.</span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Morariu et al. (2016), Innovation Network. Limited staff time was a barrier for 79% of respondents, and only 12% of nonprofits spent 5% or more of their budgets on evaluation.</li>
+<li>Carman, J. G., &amp; Fredericks, K. A. (2010). <a href="https://journals.sagepub.com/doi/10.1177/1098214009352361" target="_blank" rel="noopener">Evaluation capacity and nonprofit organizations: Is the glass half-empty or half-full?</a> American Journal of Evaluation, 31(1), 84-104. Peer-reviewed survey research documenting resource and staffing constraints.</li>
+<li>Forti &amp; Yazbak (2012). Recommends evolving and distributing the measurement function so each unit owns part of it, and urges funders to invest in internal capacity.</li>
+</ul>
+</article>
+<article class="comp" id="ev-15"><h4><span class="num">15</span>Outside Support</h4>
+<p class="wording"><b>Wording</b> You can draw on outside coaches and peers to build skills and keep momentum, so the work doesn't depend only on what's inside the organization.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-mid">Moderate</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Forti &amp; Yazbak (2012). Reports that every organization Bridgespan spoke with mentioned the value of outside expertise in building internal capacity.</li>
+<li>The Pew Charitable Trusts (2018). <span class="flag">HEALTH/HHS</span> Its model pairs group learning with individual coaching.</li>
+</ul>
+<p class="note"><b>Flag</b> Both sources describe funded or consultant-led support, so they may overstate how available it is to small organizations. Peer learning is a lower-cost version.</p>
+</article>
+<article class="comp" id="ev-16"><h4><span class="num">16</span>Tools that Fit</h4>
+<p class="wording"><b>Wording</b> Technology matches how your people work, and results can be shared in formats the community can use.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-practice">Practice-based</span> <span class="strength-note">The community formats half has moderate support from the equity sources.</span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Data Orchard (2022). <span class="flag">UK</span> Includes tools as one of seven maturity themes, and its benchmarking finds all seven correlate positively with overall data maturity. Applied research, not peer reviewed.</li>
+<li>Murray et al. (2015), Urban Institute, and Schwabish, J., &amp; Feng, A. (2021). Do no harm guide: Applying equity awareness in data visualization. Urban Institute. Both support sharing results in accessible formats the community can use.</li>
+</ul>
+<p class="note"><b>Flag</b> The technology half has no strong nonprofit research base and is the part most exposed to vendor-driven content. </p>
+</article>
+<article class="comp" id="ev-17"><h4><span class="num">17</span>Data is Trustworthy and Protected</h4>
+<p class="wording"><b>Wording</b> Data is accurate, privacy is safeguarded, and clear agreements say who can see and use what.</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-mid">Moderate</span> <span class="strength-note"></span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Data Quality Campaign (2016). <span class="flag">EDU</span> Pairs access with privacy and treats data governance as a core policy priority.</li>
+<li>Urban Institute (2020). <a href="https://www.urban.org/sites/default/files/publication/102346/principles-for-advancing-equitable-data-practice.pdf" target="_blank" rel="noopener">Principles for advancing equitable data practice.</a> Applies the Belmont principles (beneficence, respect for persons, and justice) across the data life cycle.</li>
+<li>MacLaughlin, S. (2016). Data driven nonprofits. <span class="flag">VENDOR</span> Names healthy data practices as a defining habit of data-driven nonprofits.</li>
+</ul>
+<p class="note"><b>Flag</b> The strongest sources come from education policy and research ethics, not from nonprofit data governance studies.</p>
+</article>
+<h2 class="ev-h">Part C: The Equity Lens</h2><article class="comp">
+<p class="wording"><b>Wording</b> Apply two questions to every component. Whose questions shape what we measure, and who helps interpret what we find? Who gets to see the results, and who benefits from them?</p>
+<p class="strength"><b>Evidence</b> <span class="pill p-strong">Strong as a field-endorsed framework</span> <span class="strength-note">Moderate as an empirically tested driver of data culture.</span></p>
+<h5>Sources</h5><ul class="srcs">
+<li>Equitable Evaluation Initiative. <a href="https://www.equitableeval.org/post/eef-expansion-principles" target="_blank" rel="noopener">Equitable Evaluation Framework.</a> Three principles: evaluation should serve equity, be multiculturally valid and oriented toward participant ownership, and answer questions about historical and structural drivers. Its attention to the questions we ask and how findings are interpreted maps onto both of your equity questions.</li>
+<li>Chicago Beyond (2018). <a href="https://chicagobeyond.org/researchequity/" target="_blank" rel="noopener">Why am I always being researched?</a> Names seven areas where research power is unequal, including who benefits and who authors the findings. Strongly supports the second question.</li>
+<li>Urban Institute (2020). <a href="https://www.urban.org/sites/default/files/publication/102346/principles-for-advancing-equitable-data-practice.pdf" target="_blank" rel="noopener">Principles for advancing equitable data practice.</a> Applies the Belmont principles across the data life cycle, including involving communities in deciding what to measure and returning results in usable forms.</li>
+</ul>
+<p class="note"><b>Note</b> These sources mostly address relationships among funders, researchers, and communities. Applying them inside an organization's own data culture is a reasonable extension. The Performance Imperative also supports the lens from a performance angle, since high performers listen to and learn from the people they serve.</p>
+</article>
+<h2 class="ev-h">Limitations</h2><article class="comp caveats">
+<ol class="srcs">
+<li>Sector transfer. Several anchors come from outside the nonprofit sector: Edmondson's foundational study (manufacturing), Mandinach and Gummer, the Data Quality Campaign, and Education Elements (K-12 education). The mechanisms likely transfer, but the tool should say so.</li>
+<li>Age of key sources. Preskill &amp; Boyle (2008), Labin et al. (2012), Carman (2007, 2010), and the Bridgespan papers (2011-2012) are more than 10 years old. They remain the standard references, and newer capacity building reviews continue to build on them.</li>
+<li>Vendor and consultant sources. MacLaughlin's book was written by a Blackbaud executive and leans toward fundraising. Education Elements sells district consulting, and Data Orchard sells assessments. Use them for language and structure, not as proof.</li>
+<li>No causal evidence for the whole bundle. No study tests a 17-component model against outcomes. The evidence supports individual components and the general capacity building logic, so present the tool as evidence-informed, not evidence-based.</li>
+</ol>
+</article>
+<h2 class="ev-h">Reference list</h2><ol class="refs">
+<li>Annie E. Casey Foundation. <a href="https://www.aecf.org/blog/the-5-2-2-of-results-count" target="_blank" rel="noopener">The 5-2-2 of Results Count.</a></li>
+<li>Carman, J. G. (2007). Evaluation practice among community-based organizations: Research into the reality. American Journal of Evaluation, 28(1), 60-75.</li>
+<li>Carman, J. G. (2010). <a href="https://journals.sagepub.com/doi/10.1177/0899764008330622" target="_blank" rel="noopener">The accountability movement: What's wrong with this theory of change?</a> Nonprofit and Voluntary Sector Quarterly, 39(2), 256-274.</li>
+<li>Carman, J. G., &amp; Fredericks, K. A. (2010). <a href="https://journals.sagepub.com/doi/10.1177/1098214009352361" target="_blank" rel="noopener">Evaluation capacity and nonprofit organizations: Is the glass half-empty or half-full?</a> American Journal of Evaluation, 31(1), 84-104.</li>
+<li>Chicago Beyond (2018). <a href="https://chicagobeyond.org/researchequity/" target="_blank" rel="noopener">Why am I always being researched?</a></li>
+<li>Data Orchard (2022). <a href="https://www.dataorchard.org.uk/resources/data-maturity-framework" target="_blank" rel="noopener">Data maturity framework, version 2.1.</a></li>
+<li>Data Quality Campaign (2016). <a href="https://files.eric.ed.gov/fulltext/ED568716.pdf" target="_blank" rel="noopener">Time to act: Making data work for students.</a></li>
+<li>Data Quality Campaign (2017). <a href="https://dataqualitycampaign.org/wp-content/uploads/2017/12/DQC-EducationData101.pdf" target="_blank" rel="noopener">Education data 101: A briefing book for policymakers.</a></li>
+<li>Eckhart-Queenan, J., &amp; Forti, M. (2011). <a href="https://www.bridgespan.org/getmedia/353b406c-3d46-4977-8fd5-1f2bca8d8dca/MeasurementAsLearning_1.pdf" target="_blank" rel="noopener">Measurement as learning.</a> The Bridgespan Group.</li>
+<li>Edmondson, A. (1999). <a href="https://doi.org/10.2307/2666999" target="_blank" rel="noopener">Psychological safety and learning behavior in work teams.</a> Administrative Science Quarterly, 44(2), 350-383.</li>
+<li>Edmondson, A. C., &amp; Bransby, D. P. (2023). Psychological safety comes of age. Annual Review of Organizational Psychology and Organizational Behavior, 10, 55-78.</li>
+<li>Education Elements (c. 2020). <a href="https://www.edelements.com/data-culture-guide" target="_blank" rel="noopener">For good measure: A guide for building strong data culture in schools.</a></li>
+<li>Equitable Evaluation Initiative. <a href="https://www.equitableeval.org/post/eef-expansion-principles" target="_blank" rel="noopener">Equitable Evaluation Framework.</a></li>
+<li>Forti, M., &amp; Yazbak, K. (2012). <a href="https://www.bridgespan.org/insights/nonprofit-organizational-effectiveness/building-capacity-to-measure-and-manage-performanc" target="_blank" rel="noopener">Building capacity to measure and manage performance.</a> The Bridgespan Group.</li>
+<li>Friedman, M. (2015). <a href="http://resultsaccountability.com/publications/" target="_blank" rel="noopener">Trying hard is not good enough.</a> 10th anniversary ed.</li>
+<li>Gummer, E. S., &amp; Mandinach, E. B. (2015). <a href="https://journals.sagepub.com/doi/10.1177/016146811511700401" target="_blank" rel="noopener">Building a conceptual framework for data literacy.</a> Teachers College Record, 117(4).</li>
+<li>Kanter, B. <a href="https://bethkanter.org/data-for-lunch/" target="_blank" rel="noopener">Nonprofit organizational culture eats big data for lunch.</a></li>
+<li>Kanter, B., &amp; Delahaye Paine, K. (2012). Measuring the networked nonprofit. Jossey-Bass.</li>
+<li>Labin, S. N., Duffy, J. L., Meyers, D. C., Wandersman, A., &amp; Lesesne, C. A. (2012). <a href="https://eric.ed.gov/?id=EJ973989" target="_blank" rel="noopener">A research synthesis of the evaluation capacity building literature.</a> American Journal of Evaluation, 33(3), 307-338.</li>
+<li>Leap Ambassadors Community. <a href="https://www.leapambassadors.org/continuous-improvement/performance-imperative-2/" target="_blank" rel="noopener">The Performance Imperative.</a> See also <a href="https://www.leapambassadors.org/pillars/a-culture-that-values-learning/" target="_blank" rel="noopener">Pillar 5</a>, <a href="https://www.leapambassadors.org/pillars/internal-monitoring-for-continuous-improvement/" target="_blank" rel="noopener">Pillar 6</a>, and <a href="https://www.leapambassadors.org/ambassador-insights/structuring-a-director-of-outcomes-evaluation-position/" target="_blank" rel="noopener">Structuring a director of outcomes and evaluation position</a>.</li>
+<li>MacLaughlin, S. (2016). Data driven nonprofits.</li>
+<li>Mandinach, E. B., &amp; Gummer, E. S. (2016). Data literacy for educators: Making it count in teacher preparation and practice. Teachers College Press.</li>
+<li>Morariu, J., Athanasiades, K., Pankaj, V., &amp; Grodzicki, D. (2016). <a href="https://www.innonet.org/media/2016-State_of_Evaluation.pdf" target="_blank" rel="noopener">State of evaluation 2016.</a> Innovation Network.</li>
+<li>Murray, B., Falkenburger, E., &amp; Saxena, P. (2015). <a href="https://www.urban.org/research/publication/data-walks-innovative-way-share-data-communities" target="_blank" rel="noopener">Data walks: An innovative way to share data with communities.</a> Urban Institute.</li>
+<li>The Pew Charitable Trusts. <a href="https://www1.pewtrusts.org/en/projects/supporting-the-greater-philadelphia-area/health-and-human-services/evaluation-capacity-building-initiative" target="_blank" rel="noopener">Evaluation Capacity Building Initiative.</a></li>
+<li>Pew Charitable Trusts (2018). <a href="https://www.pew.org/en/research-and-analysis/articles/2018/10/24/nonprofits-benefit-from-building-the-capacity-to-monitor-and-evaluate-their-programs" target="_blank" rel="noopener">Nonprofits benefit from building the capacity to monitor and evaluate their programs.</a></li>
+<li>Preskill, H., &amp; Boyle, S. (2008). <a href="https://eric.ed.gov/?id=EJ817590" target="_blank" rel="noopener">A multidisciplinary model of evaluation capacity building.</a> American Journal of Evaluation, 29(4), 443-459.</li>
+<li>Schwabish, J., &amp; Feng, A. (2021). Do no harm guide: Applying equity awareness in data visualization. Urban Institute.</li>
+<li>Urban Institute (2020). <a href="https://www.urban.org/sites/default/files/publication/102346/principles-for-advancing-equitable-data-practice.pdf" target="_blank" rel="noopener">Principles for advancing equitable data practice.</a></li></div>
+  <div class="cta"><a class="btn coral" href="#assessment">Take the assessment</a><a class="btn ghost" href="#home">Back to the framework</a></div>
+</div>
+
+<!-- ASSESSMENT -->
+<div class="view" id="view-assessment" data-view="assessment" hidden>
+  <p class="eyebrow"><a href="#home" style="text-decoration:none">Framework</a> / Assessment</p>
+  <h1>Data culture snapshot</h1>
+  <p class="lede">Rate where your organization is today on each of the 17 components, and write down what you can point to as evidence. Plan on about 30 to 40 minutes.</p>
+
+  <section class="blk" style="margin-top:28px">
+    <h2>Before you start</h2>
+    <ul style="margin:0;padding-left:20px;display:grid;gap:6px;max-width:66ch">
+      <li>Rate your whole organization, as it works today, not as you hope it will.</li>
+      <li>"Not sure" is a valid answer. Use it when you don't have enough visibility.</li>
+      <li>Add a sentence or two of evidence to each rating.</li>
+      <li>If you're between two levels, choose the lower one and say why in the evidence box.</li>
+      <li>If your team differs from the rest of the organization, rate the organization overall and note the difference in the evidence box.</li>
+    </ul>
+    <h3 style="margin-top:26px">The scale</h3>
+    <p style="margin:6px 0 0;font-size:15px;color:var(--muted)">Each level asks one question: what could you point to as evidence? This scale is VIDA-developed and practice-based.</p>
+    <ul class="scale">
+      <li><b>1 Just starting</b><span>You can't name a recent example, or the only examples are one-offs.</span></li>
+      <li><b>2 Building</b><span>You can name examples, but they depend on particular people or teams.</span></li>
+      <li><b>3 Established</b><span>You can point to a regular habit in most teams, such as a recurring meeting or routine check.</span></li>
+      <li><b>4 Embedded</b><span>You can point to something written down or built in that keeps it going, such as a role, a calendar slot, an agreement, or a template.</span></li>
+      <li><b>Not sure</b><span>You don't have enough visibility to rate it.</span></li>
+    </ul>
+  </section>
+
+  <section class="blk">
+    <div class="card"><div class="grid2">
+      <div class="field" style="margin:0"><label for="org">Organization name (optional)</label><input type="text" id="org" autocomplete="organization"></div>
+      <div class="field" style="margin:0"><label for="who">Your name (optional)</label><input type="text" id="who" autocomplete="name"></div>
+    </div></div>
+  </section>
+
+  <div class="progress" role="status"><span class="cnt" id="cnt">0 of 17 rated</span><div class="bar" aria-hidden="true"><span id="barfill"></span></div></div>
+  <form id="aform" novalidate><div id="questions"></div>
+
+    <section class="blk" style="margin-top:36px">
+      <h2>Reflect</h2>
+      <div class="field"><label for="refl-0">Which components feel like real strengths, and what makes them work?</label><textarea id="refl-0"></textarea></div>
+      <div class="field"><label for="refl-1">Which gaps affect your day-to-day work most, and why?</label><textarea id="refl-1"></textarea></div>
+      <div class="field"><label for="refl-2">Which ratings were hardest to choose, and why?</label><textarea id="refl-2"></textarea></div>
+    </section>
+
+    <div class="row-end">
+      <a class="btn coral" href="#results" id="see">See my results</a>
+      <span class="confirm" id="clearzone"><button type="button" class="btn ghost small" id="clear">Clear my answers</button></span>
+    </div>
+    <p class="fn">Your answers save in this browser as you go, and nothing leaves your device unless you email or print your results.</p>
+  </form>
+</div>
+
+<!-- RESULTS -->
+<div class="view" id="view-results" data-view="results" hidden>
+  <p class="eyebrow noprint"><a href="#assessment" style="text-decoration:none">Assessment</a> / Results</p>
+  <h1>Your data culture snapshot</h1>
+  <p class="res-meta" id="res-meta"></p>
+  <div class="avg" id="avg"></div>
+  <div id="res-body"></div>
+  <div id="res-refl"></div>
+  <p class="res-meta" style="margin-top:22px">Rated on a 1 to 4 scale (VIDA-developed, practice-based). Framework and evidence base: VIDA Collaborative.</p>
+
+  <section class="save noprint">
+    <div class="card">
+      <h3>Send a PDF copy to yourself</h3>
+      <p style="margin:6px 0 0;font-size:16px">This page can't send email itself, and it can't attach a file for you. So it takes two quick steps: save your results as a PDF, then open a message and attach that file.</p>
+      <ol style="margin:14px 0 0;padding-left:22px;display:grid;gap:8px;font-size:16px">
+        <li>Save your results as a PDF.</li>
+        <li>Add the addresses below, open a message, attach the PDF, and press Send.</li>
+      </ol>
+      <div class="row-end" style="margin-top:16px">
+        <button type="button" class="btn coral" id="pdf" hidden>Save results as PDF</button>
+        <span class="status" id="status" role="status"></span>
+      </div>
+      <p class="fn" id="nopdf" hidden>Saving a PDF isn't available in this view. Use your browser's print command instead (see below), or copy the results as text.</p>
+      <div class="grid2" style="margin-top:8px">
+        <div class="field"><label for="to">Your email address</label><input type="email" id="to" autocomplete="email"></div>
+        <div class="field"><label for="cc">Copy a facilitator (optional)</label><input type="email" id="cc" placeholder="Leave blank to skip" autocomplete="off"></div>
+      </div>
+      <p class="fn" style="margin:0">Alexandra at VIDA Collaborative is copied by default so your facilitator sees your results. Clear that field if you'd rather not copy anyone.</p>
+      <div class="field"><span class="lbl">Message</span><pre class="draft" id="draft" tabindex="0"></pre></div>
+      <div class="row-end" style="margin-top:14px">
+        <a class="btn needto" id="gmail" href="#results" target="_blank" rel="noopener">Open in Gmail</a>
+        <a class="btn needto" id="outlook" href="#results" target="_blank" rel="noopener">Open in Outlook</a>
+        <a class="btn ghost needto" id="mailto" href="#results">Open in email app</a>
+        <button type="button" class="btn ghost" id="copyall">Copy results as text</button>
+      </div>
+      <p class="fn" id="mailnote">If a button does nothing, copy the message above into a new email yourself.</p>
+    </div>
+    <div class="card">
+      <h3>Print or save as PDF</h3>
+      <p style="margin:6px 0 0;font-size:16px">Use your browser's print command (Ctrl+P on Windows, Cmd+P on Mac). The page prints without the menus and buttons, and your browser's print window lets you choose Save as PDF.</p>
+    </div>
+    <div class="cta" style="margin:0"><a class="btn ghost" href="#assessment">Back to my answers</a><a class="btn ghost" href="#home">Back to the framework</a></div>
+  </section>
+</div>
+
+</div></main>
+<footer><div class="wrap">VIDA Collaborative. Evidence-informed, not evidence-based: no study tests the full 17-component model against outcomes.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+var PILLARS=[
+ {id:'mindsets',name:'Mindsets',desc:'what people believe and expect',c:'var(--p1)',items:[1,2,3,4]},
+ {id:'systems',name:'Systems',desc:'the routines and agreements that make it repeatable',c:'var(--p2)',items:[5,6,7,8,9,10,11]},
+ {id:'infra',name:'Infrastructure',desc:'what makes it possible',c:'var(--p3)',items:[12,13,14,15,16,17]}];
+var C={
+1:['Leaders model it','Leaders and board members ask for data, use it in front of staff, and treat it as part of running the organization.','Strong'],
+2:['Everyone is a data user','Staff in every role see data as part of their work, whatever their title.','Strong'],
+3:['Learning comes first; reporting is built in','Data starts with your own questions, and funder reporting draws on the same information instead of competing with it.','Moderate'],
+4:['It’s safe to name problems','People can say what isn’t working and bring unwelcome results to the table without blame.','Strong'],
+5:['Shared purpose','What you collect traces back to a question or decision someone needs to make.','Moderate'],
+6:['Regular rhythms','Data shows up in daily work, and reflection time is on the calendar.','Moderate to strong'],
+7:['Shared language','Teams use the same terms for the same things, so a number means the same thing in every department.','Practice-based'],
+8:['Sharing routines','Teams have clear, regular ways to pass data to one another, including back to the staff who collect it.','Moderate'],
+9:['Clear roles','Someone owns each data task, and data use is part of job expectations.','Moderate'],
+10:['Compliance and learning each have a home','Required reporting runs on its own efficient process and, where possible, feeds the organization’s own learning questions.','Practice-based'],
+11:['People we serve shape and see the data','Participants and community members help decide what gets measured, help interpret what you find, and hear what happened with it.','Moderate to strong'],
+12:['Access beyond the data team','Staff can reach the data they need, with appropriate privacy protections, without waiting on a gatekeeper.','Moderate'],
+13:['Skills at every level','People have training and practice for the data tasks in their own roles.','Strong'],
+14:['Time and capacity','Data work has real hours and owners, so it doesn’t fall to one person.','Moderate'],
+15:['Outside support','You can draw on outside coaches and peers to build skills and keep momentum, so the work doesn’t depend only on what’s inside the organization.','Moderate'],
+16:['Tools that fit','Technology matches how your people work, and results can be shared in formats the community can use.','Practice-based'],
+17:['Data is trustworthy and protected','Data is accurate, privacy is safeguarded, and clear agreements say who can see and use what.','Moderate']};
+var LEVELS=[[1,'Just starting'],[2,'Building'],[3,'Established'],[4,'Embedded'],['ns','Not sure']];
+var LNAME={1:'Just starting',2:'Building',3:'Established',4:'Embedded',ns:'Not sure'};
+function pcls(r){r=r.toLowerCase();return r.indexOf('practice')===0?'p-practice':r==='moderate to strong'?'p-midstrong':r==='moderate'?'p-mid':'p-strong'}
+function $(id){return document.getElementById(id)}
+function h(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* home pillars */
+var ph='';
+PILLARS.forEach(function(p){
+  ph+='<div class="pillar" style="--pc:'+p.c+'"><h3><span class="pname">'+p.name+'</span><span class="pdesc">'+p.desc+'</span></h3><ol class="comps" style="list-style:none">';
+  p.items.forEach(function(n){var c=C[n];
+    ph+='<li><span class="n">'+n+'</span><span class="t">'+h(c[0])+'</span><p class="d">'+h(c[1])+'</p></li>'});
+  ph+='</ol></div>';
+});
+$('pillars').innerHTML=ph;
+
+/* assessment questions */
+var qh='';
+PILLARS.forEach(function(p){
+  qh+='<h2 style="margin-top:40px;color:'+p.c+'">'+p.name+': '+p.desc+'</h2>';
+  p.items.forEach(function(n){var c=C[n];
+    qh+='<div class="card q" style="--pc:'+p.c+'"><h4><span class="n">'+n+'</span>'+h(c[0])+'</h4><p class="d">'+h(c[1])+'</p>'
+      +'<fieldset class="rates"><legend>Rating for component '+n+'</legend>';
+    LEVELS.forEach(function(l){var v=l[0];
+      qh+='<input type="radio" name="r'+n+'" id="r-'+n+'-'+v+'" value="'+v+'"><label for="r-'+n+'-'+v+'">'+(v==='ns'?'<b>?</b>':'<b>'+v+'</b>')+l[1]+'</label>'});
+    qh+='</fieldset><div class="field note-lbl"><label for="note-'+n+'">What can you point to as evidence?</label><textarea id="note-'+n+'"></textarea></div></div>';
+  });
+});
+$('questions').innerHTML=qh;
+
+/* state */
+var KEY='vida-data-culture-snapshot-v1';
+var DEFCC='alexandra@vidacollaborative.com';
+var S={org:'',who:'',to:'',cc:DEFCC,ccSet:false,r:{},n:{},f:['','','']};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){S.org=o.org||'';S.who=o.who||'';S.to=o.to||'';if(o.ccSet){S.cc=o.cc||'';S.ccSet=true}S.r=o.r||{};S.n=o.n||{};S.f=o.f||['','','']}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function paint(){
+  $('org').value=S.org;$('who').value=S.who;$('to').value=S.to;$('cc').value=S.cc;
+  for(var n=1;n<=17;n++){$('note-'+n).value=S.n[n]||'';var v=S.r[n];if(v){var el=$('r-'+n+'-'+v);if(el)el.checked=true}else{LEVELS.forEach(function(l){$('r-'+n+'-'+l[0]).checked=false})}}
+  for(var i=0;i<3;i++)$('refl-'+i).value=S.f[i]||'';
+  progress();
+}
+function progress(){var k=0;for(var n=1;n<=17;n++)if(S.r[n])k++;$('cnt').textContent=k+' of 17 rated';$('barfill').style.width=(k/17*100)+'%'}
+$('aform').addEventListener('submit',function(e){e.preventDefault()});
+$('aform').addEventListener('input',function(e){
+  var t=e.target,id=t.id||'',m;
+  if(t.name&&(m=t.name.match(/^r(\d+)$/))){S.r[m[1]]=t.value}
+  else if(m=id.match(/^note-(\d+)$/)){S.n[m[1]]=t.value}
+  else if(m=id.match(/^refl-(\d)$/)){S.f[+m[1]]=t.value}
+  else if(id==='org')S.org=t.value;else if(id==='who')S.who=t.value;
+  save();progress();
+});
+$('aform').addEventListener('change',function(e){var t=e.target,m;if(t.name&&(m=t.name.match(/^r(\d+)$/))){S.r[m[1]]=t.value;save();progress()}});
+function showClear(){
+  $('clearzone').innerHTML='<button type="button" class="btn ghost small" id="clear">Clear my answers</button>';
+  $('clear').addEventListener('click',askClear);
+}
+function askClear(){
+  $('clearzone').innerHTML='<span>Clear every answer on this device?</span> <button type="button" class="btn small" id="yes">Yes, clear</button> <button type="button" class="btn ghost small" id="no">Keep them</button>';
+  $('yes').addEventListener('click',function(){S={org:'',who:'',to:S.to,cc:S.cc,ccSet:S.ccSet,r:{},n:{},f:['','','']};save();paint();showClear()});
+  $('no').addEventListener('click',function(){showClear();$('clear').focus()});$('no').focus();
+}
+showClear();
+
+/* results */
+function dots(v){var s='<span class="dots" aria-hidden="true">';for(var i=1;i<=4;i++)s+='<s class="'+(v!=='ns'&&i<=+v?'on':'')+'"></s>';return s+'</span>'}
+function renderResults(){
+  var meta=[];if(S.org)meta.push(h(S.org));if(S.who)meta.push(h(S.who));meta.push(new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}));
+  $('res-meta').innerHTML=meta.join(' · ');
+  var av='',body='',rated=0;
+  PILLARS.forEach(function(p){
+    var sum=0,k=0;body+='<div class="res-pillar" style="--pc:'+p.c+'"><h3>'+p.name+'</h3>';
+    p.items.forEach(function(n){var v=S.r[n],nt=(S.n[n]||'').trim();
+      if(v)rated++;if(v&&v!=='ns'){sum+=+v;k++}
+      body+='<div class="res-row"><span class="n">'+n+'</span><span class="t">'+h(C[n][0])+'</span><span class="rv">'+(v?dots(v)+h(v==='ns'?'Not sure':v+' '+LNAME[v]):'<span style="color:var(--muted);font-weight:500">Not rated</span>')+'</span><p class="ev'+(nt?'':' none')+'">'+(nt?h(nt):'No evidence noted.')+'</p></div>'});
+    body+='</div>';
+    av+='<div><b>'+(k?(sum/k).toFixed(1):'–')+'</b><span>'+p.name+' average'+(k?' ('+k+' rated)':'')+'</span></div>';
+  });
+  av='<div><b>'+rated+' of 17</b><span>components rated</span></div>'+av;
+  $('avg').innerHTML=av;$('res-body').innerHTML=body;
+  var rf='',q=['Which components feel like real strengths, and what makes them work?','Which gaps affect your day-to-day work most, and why?','Which ratings were hardest to choose, and why?'];
+  q.forEach(function(t,i){var a=(S.f[i]||'').trim();rf+='<div class="res-row" style="grid-template-columns:minmax(0,1fr)"><span class="t">'+h(t)+'</span><p class="ev'+(a?'':' none')+'" style="grid-column:1">'+(a?h(a):'No answer.')+'</p></div>'});
+  $('res-refl').innerHTML='<div class="res-pillar" style="--pc:var(--accent-ink)"><h3>Reflection</h3>'+rf+'</div>';
+  $('to').value=S.to;$('cc').value=S.cc;buildDraft();
+}
+function text(withNotes){
+  var L=['DATA CULTURE SNAPSHOT'];var m=[];if(S.org)m.push(S.org);if(S.who)m.push(S.who);m.push(new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}));L.push(m.join(' | '),'');
+  PILLARS.forEach(function(p){L.push(p.name.toUpperCase());p.items.forEach(function(n){var v=S.r[n];
+    L.push(n+'. '+C[n][0]+': '+(v?(v==='ns'?'Not sure':v+' '+LNAME[v]):'Not rated'));
+    if(withNotes){var nt=(S.n[n]||'').trim();if(nt)L.push('   Evidence: '+nt.replace(/\n/g,' '))}});L.push('')});
+  if(withNotes){var q=['Strengths and what makes them work','Gaps that affect day-to-day work most','Hardest ratings to choose'],any=false,R=[];
+    q.forEach(function(t,i){var a=(S.f[i]||'').trim();if(a){any=true;R.push(t+': '+a.replace(/\n/g,' '))}});
+    if(any){L.push('REFLECTION');L=L.concat(R,'')}}
+  L.push('Scale: 1 Just starting, 2 Building, 3 Established, 4 Embedded (VIDA-developed, practice-based).');
+  return L.join('\n');
+}
+function enc(s){return encodeURIComponent(s)}
+function bodyText(){
+  var m=S.org?(' for '+S.org):'';
+  return 'Hello,\n\nMy data culture snapshot results'+m+' are attached as a PDF.\n\nVIDA Collaborative framework and assessment.';
+}
+function buildDraft(){
+  var b=bodyText();$('draft').textContent=b;
+  var to=(S.to||'').trim(),cc=(S.cc||'').trim(),subj='Data culture snapshot results'+(S.org?' - '+S.org:'');
+  $('gmail').setAttribute('href','https://mail.google.com/mail/?view=cm&fs=1&to='+enc(to)+(cc?'&cc='+enc(cc):'')+'&su='+enc(subj)+'&body='+enc(b));
+  $('outlook').setAttribute('href','https://outlook.office.com/mail/deeplink/compose?to='+enc(to)+(cc?'&cc='+enc(cc):'')+'&subject='+enc(subj)+'&body='+enc(b));
+  $('mailto').setAttribute('href','mailto:'+enc(to).replace(/%40/g,'@')+'?subject='+enc(subj)+(cc?'&cc='+enc(cc).replace(/%40/g,'@'):'')+'&body='+enc(b));
+}
+function makePdf(){
+  var J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
+  var d=new J({unit:'pt',format:'letter'}),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight(),M=54,y=M,cw=W-2*M;
+  function need(n){if(y+n>H-M){d.addPage();y=M}}
+  function para(txt,size,font,color,gap){d.setFont('helvetica',font);d.setFontSize(size);d.setTextColor.apply(d,color);
+    var lines=d.splitTextToSize(String(txt),cw);lines.forEach(function(l){need(size*1.3);d.text(l,M,y);y+=size*1.3});y+=gap||0}
+  para('Data culture snapshot',22,'bold',[49,16,82],2);
+  var m=[];if(S.org)m.push(S.org);if(S.who)m.push(S.who);m.push(new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}));
+  para(m.join('  |  '),10.5,'normal',[95,84,115],10);
+  var rated=0;for(var n=1;n<=17;n++)if(S.r[n])rated++;
+  para(rated+' of 17 components rated. Scale: 1 Just starting, 2 Building, 3 Established, 4 Embedded (VIDA-developed, practice-based).',10,'normal',[95,84,115],6);
+  PILLARS.forEach(function(p){
+    need(60);y+=8;para(p.name+': '+p.desc,14,'bold',[49,16,82],0);
+    d.setDrawColor(241,93,94);d.setLineWidth(2);d.line(M,y-6,W-M,y-6);y+=6;
+    p.items.forEach(function(n){var v=S.r[n],nt=(S.n[n]||'').trim();
+      var rt=v?(v==='ns'?'Not sure':v+' '+LNAME[v]):'Not rated';
+      need(46);para(n+'. '+C[n][0]+'  -  '+rt,11,'bold',[36,24,51],1);
+      para(nt?nt:'No evidence noted.',10,'normal',nt?[36,24,51]:[130,120,145],7)});
+  });
+  need(60);y+=8;para('Reflection',14,'bold',[49,16,82],0);d.setDrawColor(241,93,94);d.setLineWidth(2);d.line(M,y-6,W-M,y-6);y+=6;
+  ['Which components feel like real strengths, and what makes them work?','Which gaps affect your day-to-day work most, and why?','Which ratings were hardest to choose, and why?'].forEach(function(q,i){
+    var a=(S.f[i]||'').trim();need(46);para(q,11,'bold',[36,24,51],1);para(a?a:'No answer.',10,'normal',a?[36,24,51]:[130,120,145],7)});
+  var pc=d.getNumberOfPages();for(var i=1;i<=pc;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(130,120,145);d.text('VIDA Collaborative | Data culture framework',M,H-28);d.text('Page '+i+' of '+pc,W-M,H-28,{align:'right'})}
+  return d;
+}
+function pdfName(){return 'Data Culture Snapshot'+(S.org?' '+S.org.replace(/[^A-Za-z0-9 ]/g,'').trim():'')+'.pdf'}
+if(window.jspdf){$('pdf').hidden=false}else{$('nopdf').hidden=false}
+$('pdf').addEventListener('click',function(){
+  var st=$('status'),d=null;try{d=makePdf()}catch(e){}
+  if(!d){st.textContent='The PDF could not be made here. Use your browser\'s print command instead.';return}
+  var url=URL.createObjectURL(d.output?d.output('blob'):d),a=document.createElement('a');a.href=url;a.download=pdfName();document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);st.textContent='Saved. Now open a message below and attach the PDF from your downloads folder.';
+});
+$('to').addEventListener('input',function(){S.to=this.value;save();buildDraft()});
+$('cc').addEventListener('input',function(){S.cc=this.value;S.ccSet=true;save();buildDraft()});
+document.querySelectorAll('.needto').forEach(function(a){a.addEventListener('click',function(e){if(!(S.to||'').trim()){e.preventDefault();$('status').textContent='Add your email address first, or use Copy full results.';$('to').focus()}})});
+$('copyall').addEventListener('click',function(){
+  var t=text(true),st=$('status');
+  function fallback(){st.textContent='Copying is blocked here. Use Save results as PDF instead.'}
+  try{navigator.clipboard.writeText(t).then(function(){st.textContent='Copied. Paste it into an email.'},fallback)}catch(e){fallback()}
+});
+
+/* routing */
+var VIEWS=['home','evidence','assessment','results'];
+function route(){
+  var v=(location.hash||'').replace('#','');if(VIEWS.indexOf(v)<0)v='home';
+  VIEWS.forEach(function(x){var el=$('view-'+x);if(el)el.hidden=(x!==v)});
+  document.querySelectorAll('nav.main a').forEach(function(a){var on=a.getAttribute('data-nav')===(v==='results'?'assessment':v);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='results')renderResults();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+paint();route();
+})();
+</script>
+
+</body>
+</html>
